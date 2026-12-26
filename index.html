@@ -1,40 +1,163 @@
-<!DOCTYPE html><html><head><meta charset="utf-8">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weather App - Arnab Das</title>
+<title>Weather Pro | Arnab Das</title>
 <style>
-body{margin:0;font-family:sans-serif;background:linear-gradient(135deg,#0f2027,#2c5364);color:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:15px;box-sizing:border-box}
-.box{width:100%;max-width:420px;background:rgba(255,255,255,.08);border-radius:24px;padding:25px;text-align:center}
-.row{display:flex;gap:8px}input{flex:1;padding:13px;border:none;border-radius:14px;font-size:16px}
-button{padding:13px 18px;border:none;border-radius:14px;background:#00c853;color:#fff;font-weight:bold}
-#city{font-size:26px;font-weight:bold;margin-top:22px}#temp{font-size:64px;font-weight:bold}
-.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:20px}
-.card{background:rgba(0,0,0,.25);border-radius:16px;padding:12px 5px}.card b{display:block;font-size:18px}.card span{font-size:12px;opacity:.7}
-</style></head><body><div class="box">
-<h1>🌦️ Weather App</h1><p style="opacity:.7">Live weather by Arnab Das</p>
-<div class="row"><input id="q" placeholder="City likho, jaise Kolkata"><button onclick="search()">Search</button></div>
-<div id="city">Kolkata</div><div id="temp">--°C</div><div id="desc">Loading...</div>
+*{box-sizing:border-box}
+body{margin:0;padding:25px 15px;min-height:100vh;background:radial-gradient(circle at top left,#234b80,transparent 45%),#080f20;color:white;font-family:Arial,sans-serif}
+main{max-width:850px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
+.logo{font-size:23px;font-weight:bold}.logo span{color:#53d5ff}
+small,.muted{color:#9eafca}
+.search{display:flex;gap:10px;margin-bottom:18px}
+input{flex:1;min-width:0;padding:15px;border-radius:13px;border:1px solid #ffffff25;background:#ffffff10;color:white;font-size:16px}
+button{border:0;border-radius:13px;padding:14px 18px;background:linear-gradient(120deg,#38c8ff,#4778ff);color:white;font-weight:bold}
+.panel{padding:25px;border:1px solid #ffffff20;border-radius:23px;background:#ffffff0d}
+.hero{display:flex;justify-content:space-between;align-items:center}
+#city{font-size:27px;margin:12px 0}
+#temp{font-size:72px;font-weight:bold;margin:10px 0}
+#icon{font-size:85px}
+h3{margin-top:27px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.card,.day{padding:17px 10px;border:1px solid #ffffff18;border-radius:16px;background:#ffffff0b}
+.card small{display:block;margin-bottom:10px}
+.card b{font-size:18px}
+.forecast{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.day{text-align:center}.day div{font-size:25px;margin:10px 0}
+#msg{color:#9eafca;font-size:13px;min-height:20px}
+footer{text-align:center;color:#8292ac;font-size:12px;margin:28px}
+@media(max-width:600px){.grid{grid-template-columns:repeat(2,1fr)}.forecast{grid-template-columns:repeat(4,1fr)}#temp{font-size:58px}#icon{font-size:65px}.panel{padding:17px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="logo">☁ WEATHER<span>PRO</span></div>
+<small>BY ARNAB DAS</small>
+</header>
+
+<div class="search">
+<input id="q" placeholder="Search city, e.g. Kolkata">
+<button id="searchBtn">Search</button>
+<button id="locBtn">⌖</button>
+</div>
+
+<section class="panel">
+<div class="hero">
+<div>
+<small>LIVE WEATHER</small>
+<h1 id="city">Kolkata, India</h1>
+<div class="muted" id="date">Loading...</div>
+<div id="temp">--°C</div>
+<div id="desc">Please wait...</div>
+</div>
+<div id="icon">🌤️</div>
+</div>
+</section>
+
+<h3>Weather Details</h3>
 <div class="grid">
-<div class="card"><b id="feel">--</b><span>Feels like</span></div>
-<div class="card"><b id="hum">--</b>
-<span>Humidity</span></div>
-<div class="card"><b id="wind">--</b><span>Wind km/h</span></div>
-</div><p id="msg"></p></div>
+<div class="card"><small>Feels like</small><b id="feel">--</b></div>
+<div class="card"><small>Humidity</small><b id="hum">--</b></div>
+<div class="card"><small>Wind speed</small><b id="wind">--</b></div>
+<div class="card"><small>Pressure</small><b id="pressure">--</b></div>
+<div class="card"><small>Visibility</small><b id="visibility">--</b></div>
+<div class="card"><small>UV Index</small><b id="uv">--</b></div>
+<div class="card"><small>Sunrise</small><b id="sunrise">--</b></div>
+<div class="card"><small>Sunset</small><b id="sunset">--</b></div>
+</div>
+
+<h3>7-Day Forecast</h3>
+<div class="forecast" id="forecast"></div>
+<p id="msg">Connecting...</p>
+<footer>Designed with ♥ by Arnab Das</footer>
+</main>
+
 <script>
-const codes={0:'☀️ Clear sky',1:'🌤️ Mostly clear',2:'⛅ Partly cloudy',3:'☁️ Cloudy',45:'🌫️ Fog',51:'🌦️ Drizzle',61:'🌧️ Light rain',63:'🌧️ Rain',65:'🌧️ Heavy rain',80:'🌦️ Showers',95:'⛈️ Thunderstorm'};
+const $=id=>document.getElementById(id);
+const codes={
+0:["☀️","Clear sky"],1:["🌤️","Mostly clear"],
+2:["⛅","Partly cloudy"],3:["☁️","Cloudy"],
+45:["🌫️","Fog"],48:["🌫️","Fog"],
+51:["🌦️","Drizzle"],53:["🌦️","Drizzle"],
+55:["🌧️","Heavy drizzle"],61:["🌧️","Light rain"],
+63:["🌧️","Rain"],65:["🌧️","Heavy rain"],
+71:["🌨️","Light snow"],73:["❄️","Snow"],
+75:["❄️","Heavy snow"],80:["🌦️","Showers"],
+81:["🌧️","Rain showers"],82:["⛈️","Heavy showers"],
+95:["⛈️","Thunderstorm"],96:["⛈️","Thunderstorm"],
+99:["⛈️","Heavy thunderstorm"]
+};
+
+function clock(value){
+return value?new Date(value).toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"}):"--";
+}
+
 async function load(lat,lon,name){
- let u='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m';
- let c=(await (await fetch(u)).json()).current;
- city.textContent=name;temp.textContent=Math.round(c.temperature_2m)+'°C';
- desc.textContent=codes[c.weather_code]||'Code '+c.weather_code;
- feel.textContent=Math.round(c.apparent_temperature)+'°C';
- hum.textContent=c.relative_humidity_2m+'%';wind.textContent=Math.round(c.wind_speed_10m);
- msg.textContent='Updated '+new Date().toLocaleTimeString('en-IN');
+$("msg").textContent="Loading weather...";
+try{
+const url=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,surface_pressure&hourly=visibility,uv_index&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset&timezone=auto&forecast_days=7`;
+const response=await fetch(url);
+if(!response.ok)throw Error("Weather service error");
+const d=await response.json();
+const c=d.current,w=codes[c.weather_code]||["🌡️","Weather update"];
+$("city").textContent=name;
+$("temp").textContent=Math.round(c.temperature_2m)+"°C";
+$("desc").textContent=w[1];
+$("icon").textContent=w[0];
+$("feel").textContent=Math.round(c.apparent_temperature)+"°C";
+$("hum").textContent=c.relative_humidity_2m+"%";
+$("wind").textContent=Math.round(c.wind_speed_10m)+" km/h";
+$("pressure").textContent=Math.round(c.surface_pressure)+" hPa";
+const hour=new Date(c.time).getHours();
+$("visibility").textContent=(d.hourly.visibility[hour]/1000).toFixed(1)+" km";
+$("uv").textContent=d.hourly.uv_index[hour].toFixed(1);
+$("sunrise").textContent=clock(d.daily.sunrise[0]);
+$("sunset").textContent=clock(d.daily.sunset[0]);
+$("date").textContent=new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"});
+$("forecast").innerHTML=d.daily.time.map((day,i)=>{
+const item=codes[d.daily.weather_code[i]]||["🌡️",""];
+const label=i===0?"Today":new Date(day+"T12:00:00").toLocaleDateString("en-IN",{weekday:"short"});
+return `<div class="day"><small>${label}</small><div>${item[0]}</div><b>${Math.round(d.daily.temperature_2m_max[i])}°</b><br><small>${Math.round(d.daily.temperature_2m_min[i])}° min</small></div>`;
+}).join("");
+$("msg").textContent="Updated "+clock(c.time)+" · Open-Meteo";
+}catch(e){
+$("msg").textContent="Weather load nahi hua. Internet check karke retry karo.";
 }
-async function search(){
- if(!q.value.trim())return;msg.textContent='Dhundh raha hu...';
- let d=await (await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(q.value)+'&count=1')).json();
- if(!d.results){msg.textContent='City nahi mila';return}
- load(d.results[0].latitude,d.results[0].longitude,d.results[0].name+', '+d.results[0].country);
 }
-load(22.5726,88.3639,'Kolkata, India');
-</script></body></html>
+
+async function searchCity(){
+const q=$("q").value.trim();
+if(!q)return;
+$("msg").textContent="Searching city...";
+try{
+const r=await fetch("https://geocoding-api.open-meteo.com/v1/search?name="+encodeURIComponent(q)+"&count=1");
+const d=await r.json();
+if(!d.results||!d.results.length){
+$("msg").textContent="City nahi mila.";
+return;
+}
+const p=d.results[0];
+load(p.latitude,p.longitude,p.name+", "+(p.country||""));
+}catch(e){$("msg").textContent="Search failed. Internet check karo."}
+}
+
+$("searchBtn").addEventListener("click",searchCity);
+$("q").addEventListener("keydown",e=>{if(e.key==="Enter")searchCity()});
+$("locBtn").addEventListener("click",()=>{
+if(!navigator.geolocation){
+$("msg").textContent="Location supported nahi hai.";return;
+}
+$("msg").textContent="Getting location...";
+navigator.geolocation.getCurrentPosition(
+p=>load(p.coords.latitude,p.coords.longitude,"Your Location"),
+()=>{$("msg").textContent="Location permission allow karo."}
+);
+});
+
+load(22.5726,88.3639,"Kolkata, India");
+</script>
+</body>
+</html>
