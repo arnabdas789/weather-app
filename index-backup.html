@@ -1,0 +1,40 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weather App - Arnab Das</title>
+<style>
+body{margin:0;font-family:sans-serif;background:linear-gradient(135deg,#0f2027,#2c5364);color:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:15px;box-sizing:border-box}
+.box{width:100%;max-width:420px;background:rgba(255,255,255,.08);border-radius:24px;padding:25px;text-align:center}
+.row{display:flex;gap:8px}input{flex:1;padding:13px;border:none;border-radius:14px;font-size:16px}
+button{padding:13px 18px;border:none;border-radius:14px;background:#00c853;color:#fff;font-weight:bold}
+#city{font-size:26px;font-weight:bold;margin-top:22px}#temp{font-size:64px;font-weight:bold}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:20px}
+.card{background:rgba(0,0,0,.25);border-radius:16px;padding:12px 5px}.card b{display:block;font-size:18px}.card span{font-size:12px;opacity:.7}
+</style></head><body><div class="box">
+<h1>🌦️ Weather App</h1><p style="opacity:.7">Live weather by Arnab Das</p>
+<div class="row"><input id="q" placeholder="City likho, jaise Kolkata"><button onclick="search()">Search</button></div>
+<div id="city">Kolkata</div><div id="temp">--°C</div><div id="desc">Loading...</div>
+<div class="grid">
+<div class="card"><b id="feel">--</b><span>Feels like</span></div>
+<div class="card"><b id="hum">--</b>
+<span>Humidity</span></div>
+<div class="card"><b id="wind">--</b><span>Wind km/h</span></div>
+</div><p id="msg"></p></div>
+<script>
+const codes={0:'☀️ Clear sky',1:'🌤️ Mostly clear',2:'⛅ Partly cloudy',3:'☁️ Cloudy',45:'🌫️ Fog',51:'🌦️ Drizzle',61:'🌧️ Light rain',63:'🌧️ Rain',65:'🌧️ Heavy rain',80:'🌦️ Showers',95:'⛈️ Thunderstorm'};
+async function load(lat,lon,name){
+ let u='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m';
+ let c=(await (await fetch(u)).json()).current;
+ city.textContent=name;temp.textContent=Math.round(c.temperature_2m)+'°C';
+ desc.textContent=codes[c.weather_code]||'Code '+c.weather_code;
+ feel.textContent=Math.round(c.apparent_temperature)+'°C';
+ hum.textContent=c.relative_humidity_2m+'%';wind.textContent=Math.round(c.wind_speed_10m);
+ msg.textContent='Updated '+new Date().toLocaleTimeString('en-IN');
+}
+async function search(){
+ if(!q.value.trim())return;msg.textContent='Dhundh raha hu...';
+ let d=await (await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(q.value)+'&count=1')).json();
+ if(!d.results){msg.textContent='City nahi mila';return}
+ load(d.results[0].latitude,d.results[0].longitude,d.results[0].name+', '+d.results[0].country);
+}
+load(22.5726,88.3639,'Kolkata, India');
+</script></body></html>
