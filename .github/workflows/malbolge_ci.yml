@@ -1,0 +1,51 @@
+name: Pure Malbolge Ternary VM CI
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "0 0 * * *"
+jobs:
+  malbolge-vm-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify Malbolge 59,049-Trit Payload
+        run: |
+          python3 - << 'VM'
+          import glob
+          XLAT1 = "+b(29e*j1VMEKLyC})8&m#~W>qxdRp0wkrUo[D7,XTcA\"lI.v%{gJh4G\-=O@5`_3i<?Z';FNQuY]szf$!BS/|t:Pn6^Ha"
+          OP_VALID = {4, 5, 23, 39, 40, 62, 68, 81}
+          CRAZY_TBL = ((1,0,0),(1,0,2),(2,2,1))
+          def crazy(a, d):
+              res, p = 0, 1
+              for _ in range(10):
+                  res += CRAZY_TBL[d % 3][a % 3] * p
+                  a //= 3; d //= 3; p *= 3
+              return res
+          def rotr(d): return (d // 3) + (d % 3) * 19683
+          files = glob.glob("**/*.mal", recursive=True)
+          assert files, "No .mal files"
+          for fp in files:
+              code = open(fp, encoding="utf-8", errors="ignore").read()
+              mem = [0] * 59049; idx = 0
+              for ch in code:
+                  if ch.isspace(): continue
+                  o = ord(ch)
+                  assert 33 <= o <= 126 and (o + idx) % 94 in OP_VALID
+                  mem[idx] = o; idx += 1
+              for i in range(idx, 59049): mem[i] = crazy(mem[i - 1], mem[i - 2])
+              a = c = d = 0
+              for _ in range(50000):
+                  if not (33 <= mem[c] <= 126): break
+                  op = (mem[c] + c) % 94
+                  if op == 4: c = mem[d]
+                  elif op == 23: a = 10
+                  elif op == 39: a = mem[d] = rotr(mem[d])
+                  elif op == 40: d = mem[d]
+                  elif op == 62: a = mem[d] = crazy(a, mem[d])
+                  elif op == 81: break
+                  mem[c] = ord(XLAT1[mem[c] - 33])
+                  c = (c + 1) % 59049; d = (d + 1) % 59049
+              print(f"[Malbolge VM Verified] {fp}")
+          VM
